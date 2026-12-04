@@ -7,6 +7,7 @@ const mongoose = require("mongoose");
 const { requireAuth } = require("../middleware/auth");
 const { MIME_BY_EXTENSION } = require("../middleware/upload");
 const { UPLOAD_DIR } = require("../config/uploadDir");
+const { aiServiceUrl } = require("../config/aiService");
 const Thumbnail = require("../models/Thumbnail");
 const Prediction = require("../models/Prediction");
 
@@ -16,7 +17,7 @@ const router = express.Router();
 
 
 async function scoreOneThumbnail(thumbnail) {
-  const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8000";
+  const baseUrl = aiServiceUrl();
 
   const filename = path.basename(thumbnail.image_url);
   const filePath = path.join(UPLOAD_DIR, filename);
@@ -31,7 +32,7 @@ async function scoreOneThumbnail(thumbnail) {
   // Score only (fast); the LLM sentence comes from POST /predictions/explain (D-47).
   form.append("explain", "false");
 
-  const response = await fetch(`${aiServiceUrl}/api/v1/score`, {
+  const response = await fetch(`${baseUrl}/api/v1/score`, {
     method: "POST",
     body: form,
   });
@@ -128,9 +129,9 @@ router.post("/explain", requireAuth, async (req, res) => {
     return res.json({ thumbnail_id: thumbnail._id, explanation_text: prediction.explanation_text });
   }
 
-  const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8000";
+  const baseUrl = aiServiceUrl();
   try {
-    const response = await fetch(`${aiServiceUrl}/api/v1/explain`, {
+    const response = await fetch(`${baseUrl}/api/v1/explain`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

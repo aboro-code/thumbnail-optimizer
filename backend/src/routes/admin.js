@@ -9,6 +9,7 @@ const ReportExport = require("../models/ReportExport");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { latestPredictions, predictionMatchedWinner } = require("../services/abtestReport");
 const { accountSummary, deleteAccount } = require("../services/accounts");
+const { aiServiceUrl } = require("../config/aiService");
 
 const router = express.Router();
 const ROLES = ["Creator", "Manager", "Admin"];
@@ -214,9 +215,9 @@ router.get("/analytics", async (req, res) => {
 // GET /api/v1/admin/model-info
 // Proxied from the AI service, so the browser never talks to it directly (ADR-002).
 router.get("/model-info", async (req, res) => {
-  const aiServiceUrl = process.env.AI_SERVICE_URL || "http://localhost:8000";
+  const baseUrl = aiServiceUrl();
   try {
-    const response = await fetch(`${aiServiceUrl}/api/v1/model-info`, { signal: AbortSignal.timeout(5000) });
+    const response = await fetch(`${baseUrl}/api/v1/model-info`, { signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw new Error(`AI service returned ${response.status}`);
     res.json({ ai_service: { reachable: true }, ...(await response.json()) });
   } catch (err) {
