@@ -1,0 +1,19 @@
+# Fixed public HTTPS address for the AI service, from this machine (ngrok free
+# static domain). Unlike the Cloudflare quick tunnel, the address stays the same
+# after a restart, so the hosted API's AI_SERVICE_URL is set once.
+#
+# Needs in .env (never commit .env):
+#   NGROK_AUTHTOKEN=...                     from dashboard.ngrok.com, "Your Authtoken"
+#   NGROK_DOMAIN=your-name.ngrok-free.app   from dashboard.ngrok.com, "Domains"
+#
+#   docker compose -f docker-compose.yml -f docker-compose.ngrok.yml up -d ai-service ai-ngrok
+#   docker compose -f docker-compose.yml -f docker-compose.ngrok.yml stop ai-ngrok    # close it
+services:
+  ai-ngrok:
+    image: ngrok/ngrok:3-alpine
+    restart: unless-stopped
+    command: http --url=${NGROK_DOMAIN:?set NGROK_DOMAIN in .env} ai-service:8000
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN:?set NGROK_AUTHTOKEN in .env}
+    depends_on:
+      - ai-service
