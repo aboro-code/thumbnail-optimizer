@@ -1,0 +1,15 @@
+# Temporary public HTTPS address for the AI service, from this machine.
+# Cloudflare quick tunnel: free, no account. The address changes every time the
+# tunnel restarts, and it only works while this machine and Docker are running.
+# Put the address in the hosted API's AI_SERVICE_URL (Render).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d ai-service ai-tunnel
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs ai-tunnel   # find *.trycloudflare.com
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel.yml stop ai-tunnel  # close it afterwards
+services:
+  ai-tunnel:
+    image: cloudflare/cloudflared:2024.12.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://ai-service:8000
+    depends_on:
+      - ai-service
